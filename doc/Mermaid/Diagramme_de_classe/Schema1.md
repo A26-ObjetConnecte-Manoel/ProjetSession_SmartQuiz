@@ -1,3 +1,6 @@
+# Diagramme de classes — SmartQuiz
+
+```mermaid
 classDiagram
     class IInputSource {
         <<interface>>
@@ -255,3 +258,4 @@ classDiagram
     WinnerLedTask --> QuizStateService : lit l'état
     BuzzerTask --> QuizStateService : lit l'état
     QuizStateService --> QuizState : état courant
+```
