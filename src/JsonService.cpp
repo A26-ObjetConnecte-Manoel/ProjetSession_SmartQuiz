@@ -7,10 +7,17 @@ String JsonService::toJson(const SensorData data, String stateName)
     JsonDocument doc;
     doc["source"] = data.getSource();
     doc["type"] = data.getType();
-    doc["value"] = data.getValue();
-    doc["unit"] = data.getUnit();
-    doc["timestamp"] = data.getTimestamp();
-    doc["state"] = stateName;
+
+    if (data.getType() == TYPE_ETAT)
+    {
+        doc["state"] = stateName;
+    }
+    else
+    {
+        doc["pressed"] = data.getValue() == 1;
+    }
+
+    doc["uptime_ms"] = data.getTimestamp();
 
     String json;
     serializeJson(doc, json);
@@ -22,7 +29,7 @@ String JsonService::buildResult(int round, int winner)
     JsonDocument doc;
     doc["manche"] = round;
     doc["joueur"] = winner;
-    doc["timestamp"] = millis();
+    doc["uptime_ms"] = millis();
 
     String json;
     serializeJson(doc, json);
@@ -35,7 +42,7 @@ String JsonService::buildAck(const String &name, const String &statut, const Str
     doc["recu"] = name;
     doc["statut"] = statut;
     doc["message"] = message;
-    doc["timestamp"] = millis();
+    doc["uptime_ms"] = millis();
 
     String json;
     serializeJson(doc, json);

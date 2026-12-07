@@ -1,0 +1,30 @@
+flowchart LR
+    subgraph ESP["ESP32 — client smartQuizStation01"]
+        MO[MqttOutput]
+        APP[Application]
+        MS[MqttService]
+    end
+
+    BR[(Broker Mosquitto\n159.203.53.201:3001\nauthentification, QoS 0)]
+
+    subgraph NR["Node-RED :3002"]
+        IN1[mqtt in\nRésultats manches]
+        IN2[mqtt in\nConfirmations]
+        IN3[mqtt in\nÉtat]
+        OUT1[mqtt out\ncmd]
+        OUT2[mqtt out\nconfig]
+    end
+
+    MO -- "ariane/smartquiz/state\n{source, type, state ou pressed, uptime_ms}\nà chaque changement + chaque 1 s en MANCHE" --> BR
+    MO -- "ariane/smartquiz/data\n{manche, joueur, uptime_ms}\nune fois par manche gagnée" --> BR
+    APP -- "ariane/smartquiz/ack\n{recu, statut, message, uptime_ms}\nok / refuse / invalide" --> BR
+
+    BR -- "ariane/smartquiz/cmd\n{cmd: start | reset}" --> MS
+    BR -- "ariane/smartquiz/config\n{dureeMaxS: 5 à 120}" --> MS
+    MS -- "parseCommand()" --> APP
+
+    BR -- "ariane/smartquiz/data" --> IN1
+    BR -- "ariane/smartquiz/ack" --> IN2
+    BR -- "ariane/smartquiz/state" --> IN3
+    OUT1 -- "ariane/smartquiz/cmd" --> BR
+    OUT2 -- "ariane/smartquiz/config" --> BR

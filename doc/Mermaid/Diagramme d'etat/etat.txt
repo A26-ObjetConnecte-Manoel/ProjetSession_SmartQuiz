@@ -1,28 +1,24 @@
 stateDiagram-v2
     [*] --> ATTENTE
 
-    ATTENTE --> MANCHE : commande 's' 
-    MANCHE --> GAGNANT : premier joueur détecté
-    MANCHE --> REINITIALISATION : temps écoulé (TIME_MAX_GAME_MS)
-    MANCHE --> REINITIALISATION : commande 'r'
-    GAGNANT --> REINITIALISATION : commande 'r'
-    REINITIALISATION --> ATTENTE : après REINIT_DURATION_MS
+    ATTENTE --> MANCHE : startRound()\n's' ou MQTT {"cmd":"start"}
+    MANCHE --> GAGNANT : onButtonPressed(1 ou 2)\npremier joueur
+    MANCHE --> REINITIALISATION : délai expiré\n(maxRoundMs, défaut 15 s, config 5-120 s)
+    MANCHE --> REINITIALISATION : reset()\n'r' ou MQTT {"cmd":"reset"}
+    GAGNANT --> REINITIALISATION : reset()\n'r' ou MQTT {"cmd":"reset"}
+    REINITIALISATION --> ATTENTE : après REINIT_DURATION_MS (1 s)\nwinner = 0
 
-    ATTENTE --> ERREUR : donnée invalide
-    MANCHE --> ERREUR : donnée invalide
-    GAGNANT --> ERREUR : donnée invalide
-    REINITIALISATION --> ERREUR : donnée invalide
+    ATTENTE --> ERREUR : setError()\ndonnée invalide (DataValidator)
+    MANCHE --> ERREUR : setError()\ndonnée invalide
+    GAGNANT --> ERREUR : setError()\ndonnée invalide
+    ERREUR --> ATTENTE : reset()\n'r' ou MQTT {"cmd":"reset"}
 
-    ERREUR --> ATTENTE : commande 'r'
-
-    note right of MANCHE
-        OLED : compte à rebours
-        Buzzer : bip court
+    note right of ATTENTE
+        start refusé hors ATTENTE
+        ack "refuse" : Manche deja en cours
     end note
-
     note right of GAGNANT
-        OLED : trophée + gagnant
-        DEL du gagnant allumée
-        Buzzer : bip long
-        Autres appuis ignorés
+        Reste en GAGNANT jusqu'à reset
+        Publie {"manche","joueur","timestamp"}
+        sur ariane/smartquiz/data
     end note

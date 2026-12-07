@@ -62,6 +62,17 @@ classDiagram
         +getName() String
     }
 
+    class MqttOutput {
+        -mqttService : MqttService&
+        -stateService : QuizStateService&
+        -topic : const char*
+        -lastResultRound : int
+        +MqttOutput(MqttService& mqttService, QuizStateService& stateService, const char* topic)
+        +begin()
+        +send(SensorData data) bool
+        +getName() String
+    }
+
     class DisplayService {
         -display : Adafruit_SSD1306&
         -ready : bool
@@ -98,8 +109,9 @@ classDiagram
         -maxRoundMs : unsigned long
         -changed : bool
         +QuizStateService(unsigned long maxRoundMs)
-        +startRound()
-        +reset()
+        +startRound() bool
+        +reset() bool
+        +setMaxRoundMs(unsigned long ms)
         +onButtonPressed(int player)
         +setError()
         +update()
@@ -116,22 +128,82 @@ classDiagram
         -inputs : IInputSource*[MAX_INPUTS]
         -outputs : IOutputTarget*[MAX_OUTPUTS]
         -stateService : QuizStateService&
+        -mqttService : MqttService&
         -inputCount : int
         -outputCount : int
         -lastDiagnosticMs : unsigned long
         -diagnosticIntervalMs : unsigned long
         -lastStatePublishMs : unsigned long
-        +Application(unsigned long diagnosticIntervalMs, QuizStateService& stateService)
+        +Application(unsigned long diagnosticIntervalMs, QuizStateService& stateService, MqttService& mqttService)
         +addInput(IInputSource* input)
         +addOutput(IOutputTarget* output)
         +begin()
         +update()
         -updateCommands()
+        -updateMqttCommands()
         -updateInputs()
         -updateState()
-        -updateDiagnostic()
+        -updateDiagnostics()
         -publishState()
         -playerFromSource(String source)$ int
+    }
+
+    class WifiService {
+        -wm : WiFiManager
+        -lastAttemptMs : unsigned long
+        -wasConnected : bool
+        +begin()
+        +update()
+        +isconnected() bool
+    }
+
+    class MqttService {
+        -wifi : WifiService&
+        -wifiClient : WiFiClient
+        -client : PubSubClient
+        -broker : const char*
+        -port : uint16_t
+        -clientId : const char*
+        -username : const char*
+        -password : const char*
+        -lastAttemptMs : unsigned long
+        -wasConnected : bool
+        -pendingTopic : String
+        -pendingPayload : String
+        -messagePending : bool
+        +MqttService(WifiService& wifi, const char* broker, uint16_t port, const char* clientId, const char* username, const char* password)
+        +begin()
+        +update()
+        +publish(const char* topic, String payload) bool
+        +isConnected() bool
+        +hasMessage() bool
+        +getMessageTopic() String
+        +getMessagePayload() String
+        +clearMessage()
+        -onMessage(char* topic, byte* payload, unsigned int length)
+    }
+
+    class JsonService {
+        +toJson(SensorData data, String stateName) String
+        +buildResult(int round, int winner)$ String
+        +buildAck(String name, String statut, String message)$ String
+        +parseCommand(String topic, String payload)$ Command
+    }
+
+    class CommandType {
+        <<enumeration>>
+        START
+        RESET
+        CONFIG
+        INVALID
+    }
+
+    class Command {
+        <<struct>>
+        +type : CommandType
+        +name : String
+        +dureeMaxS : unsigned long
+        +error : String
     }
 
     class WinnerLedTask {
@@ -159,6 +231,7 @@ classDiagram
     IInputSource <|.. Bouton
     IOutputTarget <|.. SerialOutput
     IOutputTarget <|.. OledOutput
+    IOutputTarget <|.. MqttOutput
 
     IInputSource ..> SensorData : produit
     IOutputTarget ..> SensorData : consomme
@@ -168,9 +241,17 @@ classDiagram
     Application "1" o-- "0..10" IOutputTarget : agrège
     Application o-- QuizStateService : pilote
     Application ..> DataValidator : utilise
+    Application --> MqttService : reçoit commandes, publie ack
+    Application ..> JsonService : valide commandes
 
     OledOutput --> DisplayService : dessine avec
     OledOutput --> QuizStateService : lit l'état
+    MqttOutput --> MqttService : publie via
+    MqttOutput --> QuizStateService : lit l'état
+    MqttOutput ..> JsonService : sérialise
+    MqttService --> WifiService : vérifie la connexion
+    JsonService ..> Command : produit
+    Command --> CommandType : type
     WinnerLedTask --> QuizStateService : lit l'état
     BuzzerTask --> QuizStateService : lit l'état
     QuizStateService --> QuizState : état courant
