@@ -14,7 +14,7 @@ BuzzerTask::BuzzerTask(int pin, const QuizStateService &stateService)
 void BuzzerTask::begin()
 {
     pinMode(pin, OUTPUT);
-    noTone(pin);
+    digitalWrite(pin, LOW);
     lastState = stateService.getState();
 }
 
