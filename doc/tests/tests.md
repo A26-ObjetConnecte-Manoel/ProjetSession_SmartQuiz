@@ -47,15 +47,16 @@ Pendant les coupures (Wi-Fi ou broker), le quiz reste entièrement utilisable en
 - A1 : les manches jouées pendant une coupure (manches 1 et 2 du test 3, manche 4 du test 5) ne sont pas renvoyées après la reconnexion. Elles sont absentes d'InfluxDB et de Grafana.
 - A2 : une commande envoyée pendant une déconnexion de l'ESP32 est perdue (QoS 0). L'absence d'ack permet de le détecter.
 - A3 : la durée maximale (`dureeMaxS`) n'est pas sauvegardée et revient à 15 s après un redémarrage.
+- A4 : le numéro de manche n'est pas sauvegardé et repart à 1 après un redémarrage ou un téléversement. Des numéros identiques apparaissent donc dans la Chronologie Grafana. L'horodatage (`_time`) permet de distinguer les manches.
 
 ### Correctifs apportés
 
-- Ajout de WiFiManager et d'une reconnexion Wi-Fi non bloquante (`feat: WiFiManager et reconnexion Wi-Fi non bloquante`).
-- Modèles JSON explicites sans champs redondants, `timestamp` renommé `uptime_ms` (`fix: modeles JSON explicites sans redondance (revue de code)`). Test de régression : messages `state`, `data` et `ack` vérifiés avec `mosquitto_sub` et panneau « État courant » de Grafana fonctionnel.
+- Ajout de WiFiManager et d'une reconnexion Wi-Fi non bloquante (commit `c4637e5` WifiManager).
+- Modèles JSON explicites sans champs redondants, `timestamp` renommé `uptime_ms` (commit `43364a3`). Correctifs de la revue de code : commits `199d359`, `1899c0b` et `2eef542` (voir `doc/revue/revue-de-code.md`). Test de régression : messages `state`, `data` et `ack` vérifiés avec `mosquitto_sub` et panneau « État courant » de Grafana fonctionnel.
 
 ### Validation finale
 
 - [x] Tous les tests applicables sont réussis
 - [ ] Certains tests doivent être corrigés
 
-Commentaires : les tests 7 et 8 ne s'appliquent pas au prototype. Les anomalies A1 à A3 sont documentées et n'empêchent pas le fonctionnement du quiz.
+Commentaires : les tests 7 et 8 ne s'appliquent pas au prototype. Les anomalies A1 à A4 sont documentées et n'empêchent pas le fonctionnement du quiz.
