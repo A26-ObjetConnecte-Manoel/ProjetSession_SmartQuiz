@@ -14,6 +14,7 @@ stateDiagram-v2
     ATTENTE --> ERREUR : setError()<br/>donnée invalide (DataValidator)
     MANCHE --> ERREUR : setError()<br/>donnée invalide
     GAGNANT --> ERREUR : setError()<br/>donnée invalide
+    REINITIALISATION --> ERREUR : setError()<br/>donnée invalide
     ERREUR --> ATTENTE : reset()<br/>'r' ou MQTT {"cmd":"reset"}
 
     note right of ATTENTE
