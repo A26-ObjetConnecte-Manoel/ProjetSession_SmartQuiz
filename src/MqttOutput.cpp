@@ -19,8 +19,7 @@ bool MqttOutput::send(const SensorData &data)
         return false;
     }
 
-    JsonService jsonService;
-    String json = jsonService.toJson(data, stateService.getStateName());
+       String json = JsonService::toJson(data, stateService.getStateName());
     bool ok = mqttService.publish(topic, json);
 
     if (stateService.getState() == QuizState::GAGNANT &&
