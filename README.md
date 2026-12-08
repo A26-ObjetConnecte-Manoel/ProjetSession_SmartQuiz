@@ -95,3 +95,58 @@ Le nom et le mot de passe du réseau Wi-Fi ne sont pas dans le code : ils sont s
 4. **Chemin avec accents** : si le chemin du projet contient un accent (ex. `ObjetConnecté`), l'éditeur de liens échoue (`cannot open map file`). `platformio.ini` place donc la compilation dans `C:/pio_build/smartquiz` (`build_dir`). Sur un autre poste, adapter ce chemin ou placer le projet dans un dossier sans accent.
 5. Brancher l'ESP32 en USB, puis lancer **PlatformIO : Upload**. Les bibliothèques sont téléchargées à la première compilation.
 6. Ouvrir le moniteur série (115200 bauds) et passer à la mise en service.
+
+## Mise en service
+
+### 1. Démarrage et configuration du Wi-Fi
+
+1. Brancher l'ESP32 en USB et ouvrir le moniteur série (115200 bauds).
+2. Au démarrage, le moniteur affiche l'initialisation des entrées (Joueur 1, Joueur 2) et des sorties (SerialOutput, OLED, MQTT), puis `[OLED] Pret`.
+3. **Premier démarrage ou réseau introuvable** : l'ESP32 ouvre le portail `SmartQuiz-Setup` (`[WIFI] Portail de configuration ouvert : SmartQuiz-Setup`). Le quiz fonctionne quand même en local.
+   - Avec un téléphone ou un ordinateur, se connecter au réseau Wi-Fi `SmartQuiz-Setup` (mot de passe : `WIFI_AP_PASSWORD`).
+   - Ouvrir `192.168.4.1`, choisir **Configure WiFi**, sélectionner un réseau 2,4 GHz, entrer son mot de passe, puis cliquer **Save**.
+   - Le portail se ferme seul après 3 minutes s'il n'est pas utilisé.
+4. **Démarrages suivants** : l'ESP32 se reconnecte automatiquement au réseau mémorisé, sans portail.
+
+### 2. Tests préopérationnels
+
+À faire à chaque mise en service, dans l'ordre. Chaque étape suppose que la précédente est réussie.
+
+| # | Élément | Action | Résultat attendu |
+|---|---|---|---|
+| 1 | Wi-Fi | Observer le moniteur série au démarrage | `[WIFI] Connecte : <adresse IP>` |
+| 2 | MQTT | Observer le moniteur série | `[MQTT] Connecte au broker` (abonnement à `cmd` et `config`) |
+| 3 | Sortie OLED | Observer l'écran | En-tête « SmartQuiz / Manche 0 », icône sablier, « EN ATTENTE », « PRET » |
+| 4 | État initial | Observer le moniteur série | `[SmartQuiz] Etat: ATTENTE \| manche 0` |
+| 5 | Commande série et buzzer | Taper `s` dans le moniteur série | État MANCHE, bip court, OLED « A VOS BUZZERS! » avec le compte à rebours |
+| 6 | Entrée joueur 1, DEL et buzzer | Appuyer sur le bouton du joueur 1 (GPIO 35) | `[Joueur 1] bouton = 1.00`, état GAGNANT, OLED « GAGNANT J1 », DEL verte allumée, bip long |
+| 7 | Verrouillage | Appuyer sur le bouton du joueur 2 (GPIO 36) | Le gagnant ne change pas |
+| 8 | Remise à zéro | Taper `r` | REINITIALISATION, puis ATTENTE après 1 s. DEL éteinte |
+| 9 | Entrée joueur 2 | Refaire 5 et 6 avec le bouton du joueur 2 | OLED « GAGNANT J2 », DEL rouge allumée |
+| 10 | Publication MQTT | `mosquitto_sub -h <broker> -p 3001 -u <utilisateur> -P <mot de passe> -t 'ariane/smartquiz/#' -v`, puis jouer une manche | Messages sur `state` (`{"source":"SmartQuiz","type":"etat","state":"MANCHE",...}`) et sur `data` (`{"manche":1,"joueur":1,"uptime_ms":...}`) |
+| 11 | Node-RED | Ouvrir l'éditeur Node-RED (port 3002) | Les 3 nœuds `mqtt in` affichent « Connecté ». Les messages apparaissent dans le panneau Debug |
+| 12 | InfluxDB | Data Explorer (port 3003), bucket `SmartQuiz`, mesure `manches` | Une ligne par manche jouée (`manche`, `joueur`) |
+| 13 | Grafana (affichage) | Ouvrir le tableau SmartQuiz (port 3000) | État courant, dernier gagnant, nombre de manches et chronologie à jour (rafraîchissement automatique) |
+| 14 | Grafana (commande) | Formulaire « Démarrer une manche » : **Demarrer**, puis **Envoyer** | OLED en MANCHE. « Dernière confirmation » : `start / ok / Manche demarree` |
+| 15 | Grafana (configuration) | Formulaire « Durée maximale » : 20, puis **Modifier** | « Dernière confirmation » : `config / ok / Duree maximale : 20 s` |
+
+Si les 15 vérifications sont réussies, le prototype est prêt. Résultats détaillés des tests : `doc/tests/tests.md`.
+
+## Dépannage
+
+| Symptôme | Cause probable | Solution |
+|---|---|---|
+| `cannot open map file ... firmware.map` à la compilation | Chemin du projet avec un accent | Vérifier `build_dir` dans `platformio.ini` ou déplacer le projet dans un dossier sans accent |
+| Le portail `SmartQuiz-Setup` s'ouvre à chaque démarrage | Réseau mémorisé absent ou en 5 GHz | Activer le réseau (2,4 GHz) ou le reconfigurer dans le portail |
+| `[WIFI] Tentative de reconnexion...` en boucle | Réseau coupé | Rétablir le réseau. La reconnexion est automatique, toutes les 5 s |
+| `[MQTT] Echec, state = 5` | Identifiants du broker refusés | Vérifier `MQTT_USERNAME` et `MQTT_PASSWORD` dans `Secret.h` |
+| `[MQTT] Echec, state = -2` | Broker injoignable (arrêté, mauvaise adresse ou mauvais port) | Vérifier `MQTT_HOST` et `MQTT_PORT`, et que Mosquitto fonctionne sur le serveur |
+| `[OLED] Ecran introuvable` | OLED mal branché ou adresse différente | Vérifier SDA (21), SCL (22) et l'adresse `OLED_ADDRESS` (0x3C) |
+| Pas de son | Interrupteur du buzzer sur Tx2 | Mettre l'interrupteur « Buzzer / Tx2 » sur **Buzzer** |
+| Commande Grafana sans effet ni confirmation | ESP32 déconnecté au moment de l'envoi (QoS 0) | Attendre `[MQTT] Connecte au broker`, puis renvoyer la commande |
+| Bouton Envoyer ou Modifier grisé dans Grafana | Formulaire Business Forms non activé | Ajouter `context.panel.enableSubmit();` dans le code « Initial request » et « Update request » du panneau |
+| Nœuds Node-RED « déconnecté » | Identifiants du broker non saisis après l'import | Les saisir dans le nœud de configuration « Broker MQTT », puis **Déployer** |
+| Erreur `ECONNREFUSED` dans Node-RED | Mauvaise URL d'InfluxDB | Corriger l'URL (port 3003) dans le nœud de configuration InfluxDB |
+| Grafana : « could not find bucket SmartQuiz » | Jeton sans accès au bucket | Créer un jeton en lecture pour le bucket `SmartQuiz` et l'utiliser dans la source de données |
+| La durée maximale revient à 15 s | Paramètre non sauvegardé après un redémarrage | Renvoyer la durée depuis Grafana |
+
