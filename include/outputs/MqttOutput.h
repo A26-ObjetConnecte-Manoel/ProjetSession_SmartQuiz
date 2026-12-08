@@ -8,12 +8,12 @@ class MqttOutput : public IOutputTarget
 {
 private:
     MqttService &mqttService;
-    QuizStateService &stateService;
+    const QuizStateService &stateService;
     const char *topic;
     int lastResultRound = 0;
 
 public:
-    MqttOutput(MqttService &mqttService, QuizStateService &stateService, const char *topic);
+    MqttOutput(MqttService &mqttService, const QuizStateService &stateService, const char *topic);
 
     void begin() override;
     bool send(const SensorData &data) override;

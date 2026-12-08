@@ -2,7 +2,7 @@
 #include "../include/services/JsonService.h"
 #include "../include/config/Config.h"
 
-MqttOutput::MqttOutput(MqttService &mqttService, QuizStateService &stateService, const char *topic)
+MqttOutput::MqttOutput(MqttService &mqttService, const QuizStateService &stateService, const char *topic)
     : mqttService(mqttService), stateService(stateService), topic(topic)
 {
 }
