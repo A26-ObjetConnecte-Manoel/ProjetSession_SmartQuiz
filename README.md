@@ -150,3 +150,43 @@ Si les 15 vérifications sont réussies, le prototype est prêt. Résultats dét
 | Grafana : « could not find bucket SmartQuiz » | Jeton sans accès au bucket | Créer un jeton en lecture pour le bucket `SmartQuiz` et l'utiliser dans la source de données |
 | La durée maximale revient à 15 s | Paramètre non sauvegardé après un redémarrage | Renvoyer la durée depuis Grafana |
 
+## Documentation du projet
+
+| Document | Emplacement |
+|---|---|
+| Rapport final (PDF et DOCX) | `doc/rapport_SmartQuiz.pdf`, `doc/rapport_SmartQuiz.docx` |
+| Analyse et planification | `doc/Analyse et Planification.docx` |
+| Diagramme de classes | `doc/Mermaid/Diagramme_de_classe/Schema1.md` |
+| Machine à états | `doc/Mermaid/Diagramme d'etat/etat.md` |
+| Diagramme MQTT | `doc/Mermaid/Diagramme MQTT/Mqtt.md` |
+| Architecture des échanges | `doc/Mermaid/Architecture des echanges/echanges.md` |
+| Modèles JSON | `doc/ModelJson/modele-json.md` |
+| Tests fonctionnels et de robustesse | `doc/tests/tests.md` |
+| Revue de code | `doc/revue/revue-de-code.md` |
+| Flux Node-RED | `doc/node-red/flux_smartquiz.json` |
+| Tableau de bord Grafana et captures | `doc/grafana/` |
+| Utilisation de l'IA | `doc/Prompt_utilisationIA.docx` |
+
+## Journal des versions
+
+Chaque version correspond à une étiquette Git et a été testée avant de passer à la suivante. Les identifiants de commits permettent de retrouver les modifications dans l'historique.
+
+| Version | Étape | Modifications réalisées | Documents mis à jour | Tests réalisés | Commit ou référence | Statut |
+|---|---|---|---|---|---|---|
+| 0.1.0 | Analyse et planification | Présentation du projet, matériel, fonctionnalités, modèle JSON et machine à états prévus | Analyse et Planification | — | [`edc8865`](https://github.com/2338826/ProjetSession_SmartQuiz/commit/edc8865) | Réussi |
+| 0.2.1 | Acquisition | Lecture d'un bouton (`Bouton`, `IInputSource`, `SensorData`) | Diagramme de classes | Détection du bouton | [`815b3b3`](https://github.com/2338826/ProjetSession_SmartQuiz/commit/815b3b3) | Réussi |
+| 0.2.2 | Acquisition à deux boutons | Lecture des boutons des deux joueurs, anti-rebond | Diagramme de classes | Détection de chaque bouton, appuis rapides | [`ee65d01`](https://github.com/2338826/ProjetSession_SmartQuiz/commit/ee65d01) (PR #1) | Réussi |
+| 0.2.3 | Validation des entrées | Ajout de `DataValidator` | Diagramme de classes | Données valides et invalides | [`6ca48f3`](https://github.com/2338826/ProjetSession_SmartQuiz/commit/6ca48f3) (PR #2) | Réussi |
+| 0.3.0 | Logique applicative | Machine à états ATTENTE, MANCHE, GAGNANT, REINITIALISATION, ERREUR et verrouillage après le premier joueur | Diagramme d'états | Transitions, appuis presque simultanés | [`a46c059`](https://github.com/2338826/ProjetSession_SmartQuiz/commit/a46c059) (PR #3) | Réussi |
+| 0.3.1 | Refactorisation | Machine à états déplacée dans `QuizStateService` | Diagramme de classes | Recompilation et transitions | [`02bee8e`](https://github.com/2338826/ProjetSession_SmartQuiz/commit/02bee8e) (PR #4) | Réussi |
+| 0.3.2 | Sorties locales | DEL du gagnant et buzzer (tâches non bloquantes) | Diagramme de classes | Vérification de chaque sortie | [`5e027ff`](https://github.com/2338826/ProjetSession_SmartQuiz/commit/5e027ff) (PR #5) | Réussi |
+| 0.3.3 | Documentation | Ajout des requêtes d'utilisation de l'IA | Prompt_utilisationIA | — | [`44cf5b0`](https://github.com/2338826/ProjetSession_SmartQuiz/commit/44cf5b0) | Réussi |
+| 0.4.0 | Interface graphique | Affichage OLED : en-tête, icônes par état, compte à rebours, gagnant | Captures OLED | Lisibilité de chaque état | [`75de2af`](https://github.com/2338826/ProjetSession_SmartQuiz/commit/75de2af) (PR #6 à #8) | Réussi |
+| 0.5.0 | Publication, commandes et confirmation MQTT | Wi-Fi, MQTT, publication de l'état et du résultat en JSON, commandes `start`/`reset`/`config`, validation JSON, confirmation sur `ack`, identifiants dans `Secret.h` | Diagramme MQTT, modèles JSON | Réception avec `mosquitto_sub`, commandes valides et invalides, topic `ack` | [`07a8c86`](https://github.com/2338826/ProjetSession_SmartQuiz/commit/07a8c86), [`9adad7b`](https://github.com/2338826/ProjetSession_SmartQuiz/commit/9adad7b) (PR #9, #10) | Réussi |
+| 0.5.1 | Traitement serveur, supervision et robustesse | Flux Node-RED, stockage InfluxDB, tableau Grafana avec commandes. WiFiManager (portail `SmartQuiz-Setup`) et reconnexion Wi-Fi non bloquante | Export Node-RED, architecture des échanges, fiche de robustesse | Chaîne complète jusqu'à Grafana, commande depuis Grafana, perte et retour du Wi-Fi | [`52a0d9f`](https://github.com/2338826/ProjetSession_SmartQuiz/commit/52a0d9f), [`c4637e5`](https://github.com/2338826/ProjetSession_SmartQuiz/commit/c4637e5) (PR #11) | Réussi |
+| 0.6.0 | Revue de code | Format JSON explicite (`state`, `pressed`, `uptime_ms`), erreur LEDC du buzzer, `MqttOutput` en lecture seule, `toJson` statique | Fiche de revue de code, modèles JSON, diagrammes | Recompilation, tests de régression, arrêt du broker, messages invalides, 30 min continues | [`43364a3`](https://github.com/2338826/ProjetSession_SmartQuiz/commit/43364a3), [`199d359`](https://github.com/2338826/ProjetSession_SmartQuiz/commit/199d359), [`1899c0b`](https://github.com/2338826/ProjetSession_SmartQuiz/commit/1899c0b), [`2eef542`](https://github.com/2338826/ProjetSession_SmartQuiz/commit/2eef542) | Réussi |
+| 0.6.1 | Documentation finale | Diagrammes en Markdown, fiche de tests, README (installation, mise en service, dépannage), exports Node-RED et Grafana, rapport final | Tous les documents | Vérification de cohérence code/documentation | [`79b9a67`](https://github.com/2338826/ProjetSession_SmartQuiz/commit/79b9a67), [`de27702`](https://github.com/2338826/ProjetSession_SmartQuiz/commit/de27702), [`996d017`](https://github.com/2338826/ProjetSession_SmartQuiz/commit/996d017), [`59a0691`](https://github.com/2338826/ProjetSession_SmartQuiz/commit/59a0691), [`046b980`](https://github.com/2338826/ProjetSession_SmartQuiz/commit/046b980), [`6b5cd05`](https://github.com/2338826/ProjetSession_SmartQuiz/commit/6b5cd05) | Réussi |
+| 1.0.0 | Livraison | Version finale validée et prête pour la démonstration | Journal des versions | Exécution complète du plan de tests (`doc/tests/tests.md`) | Étiquette Git `v1.0.0` | Accepté |
+
+Remarques : l'étiquette `v0.2.0` pointe par erreur sur le même commit que `v0.1.0` (l'acquisition est livrée en `v0.2.1`), et l'étiquette `v2.0.2` (commit `2b5ddf4`) a été créée par erreur pendant l'acquisition et ne correspond à aucune version.
+

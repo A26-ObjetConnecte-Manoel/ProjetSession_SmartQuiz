@@ -23,7 +23,7 @@ stateDiagram-v2
     end note
     note right of GAGNANT
         Reste en GAGNANT jusqu'à reset
-        Publie {"manche","joueur","timestamp"}
+        Publie {"manche","joueur","uptime_ms"}
         sur ariane/smartquiz/data
     end note
 ```
