@@ -73,7 +73,7 @@
         "type": "mqtt in",
         "z": "a09d36f7f5b52176",
         "name": "État",
-        "topic": "smartQuiz/station01/observations",
+        "topic": "ariane/smartquiz/state",
         "qos": "0",
         "datatype": "json",
         "broker": "b6e463e0ae8d127e",
@@ -321,7 +321,7 @@
         "rejectUnauthorized": true
     },
     {
-        "id": "014d78c1cc4c2821",
+        "id": "5db0292d3ce13330",
         "type": "global-config",
         "env": [],
         "modules": {
